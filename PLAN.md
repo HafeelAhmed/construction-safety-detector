@@ -26,7 +26,7 @@ Measured on the processor, 4 threads, 416 pixels, 16 images per step, 50 steps e
 
 Together 3.4 hours, about 3.8 with 10% allowed for validation and saving (not measured). Both get 25 epochs, so they can be compared.
 Every epoch is saved, so at most about 6 minutes are lost. Run in blocks of up to 60 minutes.
-LibreYOLO's default is 300 epochs, about 14 hours for Nano and 27 for Tiny. A longer run would probably score higher; how much is not measured.
+LibreYOLO's default is 300 epochs, about 15 hours for Nano and 27 for Tiny. A longer run would probably score higher; how much is not measured.
 
 ## Metrics
 - mAP
