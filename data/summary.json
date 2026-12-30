@@ -1,0 +1,73 @@
+{
+ "seed": 7,
+ "splits": {
+  "train": {
+   "helmet": 3024,
+   "images": 1620,
+   "images from gsnvb": 822,
+   "images from ppe": 798,
+   "images with no_helmet": 356,
+   "no_helmet": 667,
+   "no_vest": 1057,
+   "person": 3826,
+   "vest": 2370
+  },
+  "validation": {
+   "helmet": 256,
+   "images": 126,
+   "images from gsnvb": 126,
+   "images with no_helmet": 14,
+   "no_helmet": 21,
+   "no_vest": 97,
+   "person": 293,
+   "vest": 110
+  },
+  "test": {
+   "helmet": 543,
+   "images": 258,
+   "images from gsnvb": 258,
+   "images with no_helmet": 33,
+   "no_helmet": 75,
+   "no_vest": 174,
+   "person": 658,
+   "vest": 338
+  },
+  "ppe_test": {
+   "helmet": 294,
+   "images": 200,
+   "images from ppe": 200,
+   "images with no_helmet": 91,
+   "no_helmet": 179,
+   "no_vest": 130,
+   "person": 481,
+   "vest": 340
+  },
+  "left_out": {
+   "helmet": 2,
+   "images": 2,
+   "images from ppe": 2,
+   "images with no_helmet": 0,
+   "no_vest": 1,
+   "person": 2,
+   "vest": 1
+  }
+ },
+ "near_duplicates": {
+  "limit_bits_of_256": 40,
+  "pairs": {
+   "gsnvb and gsnvb": 56,
+   "ppe and ppe": 3
+  },
+  "images_in_a_group": 51,
+  "largest_group": 17
+ },
+ "label_problems": {
+  "gsnvb": {
+   "tiny, kept": 4
+  },
+  "ppe": {
+   "tiny, kept": 610,
+   "image without boxes of our classes": 8
+  }
+ }
+}
