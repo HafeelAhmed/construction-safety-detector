@@ -38,7 +38,7 @@ packages = ["src/safety_detector"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["libreyolo.*", "psutil.*", "pycocotools.*"]
+module = ["libreyolo.*", "onnxruntime.*", "psutil.*", "pycocotools.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

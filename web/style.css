@@ -1,0 +1,17 @@
+:root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #1c2430; background: #f5f6f8; }
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+.notice { background: #fff4d6; border-left: 4px solid #b87503; padding: .75rem 1rem; }
+label { display: block; font-weight: 600; margin-top: 1.25rem; }
+input { font: inherit; margin: .4rem 0; max-width: 100%; }
+canvas { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+[hidden] { display: none; }
+#status { min-height: 1.5rem; }
+#status.error { color: #a3161f; font-weight: 600; }
+#legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; }
+#legend li::before { content: ""; display: inline-block; width: 1.4rem; margin-right: .5rem; vertical-align: middle; border-top: 4px solid; }
+#legend .missing::before { color: #c4161c; border-top-style: dashed; }
+#legend .fine::before { color: #0b6e99; }
+#legend .unknown::before { color: #5c6470; border-top-style: dotted; }
+#people li { margin: .2rem 0; }
+#people .missing { font-weight: 600; }

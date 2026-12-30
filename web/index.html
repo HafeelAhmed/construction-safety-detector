@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helmet and vest check (demo)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Helmet and vest check</h1>
+  <p class="notice"><strong>Demo, not a safety system.</strong> It misses people and makes mistakes. A warning means
+    “a person should check this”, and no warning does not mean that everything is fine.</p>
+  <p>Choose a photo of a work site. It stays on this computer: the page does all the work in your browser and stores nothing.</p>
+  <label for="file">Photo (JPEG, PNG or WebP, up to 15 MB)</label>
+  <input id="file" type="file" accept="image/jpeg,image/png,image/webp" disabled>
+  <p id="status" role="status">Loading the model…</p>
+  <canvas id="picture" hidden></canvas>
+  <ul id="legend" hidden>
+    <li class="missing">possibly missing helmet or vest</li>
+    <li class="fine">helmet and vest seen</li>
+    <li class="unknown">could not tell</li>
+  </ul>
+  <ol id="people"></ol>
+</main>
+<script src="/runtime/ort.wasm.min.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
