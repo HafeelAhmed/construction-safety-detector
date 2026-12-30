@@ -13,6 +13,7 @@ predictions: rows of class, score, x1, y1, x2, y2
   true box of that class at overlap 0.5, divided by the number of images.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -108,7 +109,9 @@ def average_precision(found: ClassMatches, weights: Array) -> Array:
     return result
 
 
-def _values(matches: list[ClassMatches], weights: Array, threshold: float) -> dict[str, float]:
+def _values(
+    matches: list[ClassMatches], weights: Array, thresholds: Mapping[str, float]
+) -> dict[str, float]:
     values: dict[str, float] = {}
     for name, found in zip(CLASSES, matches, strict=True):
         ap = average_precision(found, weights)
@@ -120,7 +123,7 @@ def _values(matches: list[ClassMatches], weights: Array, threshold: float) -> di
         values[f"m{kind}"] = float(np.mean(known)) if known else float("nan")
     for name in WARNINGS:
         found = matches[CLASSES.index(name)]
-        weight = weights[found.image] * (found.score >= threshold)
+        weight = weights[found.image] * (found.score >= thresholds[name])
         total = float(found.truths @ weights)
         right = float(found.hit[0] @ weight)
         values[f"recall/{name}"] = right / total if total else float("nan")
@@ -133,20 +136,23 @@ def _values(matches: list[ClassMatches], weights: Array, threshold: float) -> di
 def evaluate(
     truth: list[Array],
     predictions: list[Array],
-    threshold: float,
+    thresholds: Mapping[str, float],
     *,
     resamples: int = 1000,
     seed: int = 7,
 ) -> dict[str, dict[str, float | None]]:
-    """Every score with a 95% bootstrap interval. None means there were no true boxes."""
+    """Every score with a 95% bootstrap interval. None means there were no true boxes.
+
+    thresholds: the lowest score that counts as a warning, for each class in WARNINGS.
+    """
     if not truth:
         raise ValueError("no images to evaluate")
     matches = [match_class(truth, predictions, label) for label in range(len(CLASSES))]
     count = len(truth)
-    point = _values(matches, np.ones(count), threshold)
+    point = _values(matches, np.ones(count), thresholds)
     rng = np.random.default_rng(seed)
     draws = [
-        _values(matches, rng.multinomial(count, [1 / count] * count).astype(float), threshold)
+        _values(matches, rng.multinomial(count, [1 / count] * count).astype(float), thresholds)
         for _ in range(resamples)
     ]
     report: dict[str, dict[str, float | None]] = {}
@@ -157,3 +163,46 @@ def evaluate(
         numbers = {"value": value, "low": float(low), "high": float(high)}
         report[name] = {k: None if np.isnan(v) else round(v, 4) for k, v in numbers.items()}
     return report
+
+
+def _best_threshold(found: ClassMatches, weights: Array, grid: Array) -> tuple[float, float]:
+    total = float(found.truths @ weights)
+    weight = weights[found.image]
+    best = (0.0, float(grid[-1]))
+    for threshold in grid:
+        kept = weight * (found.score >= threshold)
+        right = float(found.hit[0] @ kept)
+        # F2 = 5 PR / (4P + R) = 5 right / (4 total + predicted)
+        best = max(best, (5 * right / (4 * total + float(kept.sum()) or 1.0), float(threshold)))
+    return best[1], best[0]
+
+
+def choose_threshold(
+    truth: list[Array],
+    predictions: list[Array],
+    label: int,
+    *,
+    resamples: int = 1000,
+    seed: int = 7,
+) -> dict[str, float]:
+    """Threshold with the highest F2, which counts recall more than precision.
+
+    The interval shows how far the choice moves when the images are drawn again.
+    """
+    grid = np.round(np.arange(0.05, 0.96, 0.01), 2)
+    found = match_class(truth, predictions, label)
+    count = len(truth)
+    threshold, score = _best_threshold(found, np.ones(count), grid)
+    rng = np.random.default_rng(seed)
+    draws = [
+        _best_threshold(found, rng.multinomial(count, [1 / count] * count).astype(float), grid)[0]
+        for _ in range(resamples)
+    ]
+    low, high = np.percentile(draws, [2.5, 97.5])
+    return {
+        "threshold": threshold,
+        "low": round(float(low), 2),
+        "high": round(float(high), 2),
+        "f2": round(score, 4),
+        "true_boxes": int(found.truths.sum()),
+    }
