@@ -134,7 +134,7 @@ def write_yolo(image: Image.Image, labels: Labels, folder: Path, name: str) -> N
 def write_json(path: Path, content: object) -> None:
     """Write a JSON file in one step."""
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(content, indent=1) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps(content, indent=1) + "\n", encoding="utf-8", newline="\n")
     os.replace(temporary, path)
 
 

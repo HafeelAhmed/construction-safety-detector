@@ -1,0 +1,27 @@
+{
+ "settings": {
+  "weights": "LibreYOLOXn.pt",
+  "image_size": 416,
+  "batch_size": 16,
+  "learning_rate": 0.01,
+  "epochs": 20,
+  "warmup_epochs": 2,
+  "plain_epochs": 4,
+  "validate_every": 5,
+  "seed": 7,
+  "threads": 4
+ },
+ "steps": 50,
+ "mosaic_seconds_per_step": {
+  "mean": 1.751,
+  "lowest": 1.68,
+  "highest": 1.826
+ },
+ "plain_seconds_per_step": {
+  "mean": 1.565,
+  "lowest": 1.421,
+  "highest": 1.658
+ },
+ "peak_memory_gb": 2.12,
+ "lowest_free_memory_gb": 6.26
+}
