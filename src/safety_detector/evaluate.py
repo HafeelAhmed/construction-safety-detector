@@ -127,11 +127,14 @@ def origin(name: str) -> dict[str, str]:
 
 
 def score_validation(name: str) -> dict[str, Any]:
-    """Choose the thresholds on validation and score with them."""
+    """Choose the thresholds on validation and score with them.
+
+    Only those of WARNINGS are scored; the page uses the others to decide what to draw.
+    """
     images, truth = load_split(PROCESSED / "validation")
     predict = load(name)
     predictions = [predict(path) for path in images]
-    chosen = {w: choose_threshold(truth, predictions, CLASSES.index(w)) for w in WARNINGS}
+    chosen = {w: choose_threshold(truth, predictions, CLASSES.index(w)) for w in CLASSES}
     thresholds = {name: choice["threshold"] for name, choice in chosen.items()}
     return {
         "origin": origin(name),

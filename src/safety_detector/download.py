@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import shutil
+import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -17,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 MODELS = ROOT / "models"
 SOURCES = ROOT / "data" / "sources.json"
+RUNTIME = MODELS / "onnxruntime-web"
+RUNTIME_FILES = ("ort.wasm.min.js", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm")
 MAX_UNPACKED = 2_000_000_000
 
 
@@ -80,9 +83,32 @@ def extract(archive: Path, target: Path) -> None:
     os.replace(temporary, target)
 
 
+def extract_runtime(archive: Path, target: Path) -> None:
+    """Take the few files the page needs out of the npm package."""
+    target.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(archive) as file:
+        for name in RUNTIME_FILES:
+            content = file.extractfile(f"package/dist/{name}")
+            if content is None:
+                raise ValueError(f"{archive.name}: {name} is not a file")
+            temporary = target / f"{name}.tmp"
+            temporary.write_bytes(content.read())
+            os.replace(temporary, target / name)
+
+
+def fetch_for_demo(sources: dict[str, dict[str, str]]) -> None:
+    """Fetch only what the page needs besides the trained model."""
+    runtime = sources["browser_runtime"]
+    archive = MODELS / "onnxruntime-web.tgz"
+    fetch(runtime["url"], archive, runtime["sha256"])
+    extract_runtime(archive, RUNTIME)
+    print("ready: onnxruntime-web", flush=True)
+
+
 def main() -> None:
     """Fetch, check and unpack both datasets."""
     sources = json.loads(SOURCES.read_text(encoding="utf-8"))
+    fetch_for_demo(sources)
     ppe, gsnvb = sources["ppe"], sources["gsnvb"]
     for name, weights in sources["weights"]["files"].items():
         fetch(weights["url"], MODELS / name, weights["sha256"])

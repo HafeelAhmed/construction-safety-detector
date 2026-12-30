@@ -1,12 +1,20 @@
 import hashlib
 import io
+import tarfile
 import urllib.request
 import zipfile
 from pathlib import Path
 
 import pytest
 
-from safety_detector.download import ChecksumError, extract, fetch, folder_digest
+from safety_detector.download import (
+    RUNTIME_FILES,
+    ChecksumError,
+    extract,
+    extract_runtime,
+    fetch,
+    folder_digest,
+)
 
 URL = "https://example.org/file.bin"
 
@@ -67,3 +75,18 @@ def test_folder_digest_notices_a_change(tmp_path: Path) -> None:
     before = folder_digest(tmp_path)
     image.write_bytes(b"two")
     assert folder_digest(tmp_path) != before
+
+
+def test_extract_runtime_takes_only_the_needed_files(tmp_path: Path) -> None:
+    archive = tmp_path / "package.tgz"
+    with tarfile.open(archive, "w:gz") as file:
+        for name in (*RUNTIME_FILES, "../../outside.js"):
+            entry = tarfile.TarInfo(f"package/dist/{name}")
+            entry.size = 2
+            file.addfile(entry, io.BytesIO(b"ok"))
+    extract_runtime(archive, tmp_path / "out")
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == sorted(RUNTIME_FILES)
+    with tarfile.open(archive, "w:gz"):
+        pass
+    with pytest.raises(KeyError):
+        extract_runtime(archive, tmp_path / "out")
