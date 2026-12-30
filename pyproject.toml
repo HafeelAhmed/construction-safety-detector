@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "Construction safety detector"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "huggingface-hub",
+    "libreyolo==1.10.0",
+    "numpy",
+    "pillow",
+    "pydantic",
+    "torch",
+    "torchvision",
+]
 
 [dependency-groups]
 dev = ["mypy", "pytest", "ruff"]
@@ -19,6 +27,10 @@ packages = ["src/safety_detector"]
 [tool.mypy]
 strict = true
 
+[[tool.mypy.overrides]]
+module = ["libreyolo.*", "pycocotools.*"]
+ignore_missing_imports = true
+
 [tool.ruff]
 line-length = 100
 
@@ -26,4 +38,13 @@ line-length = 100
 select = ["E", "F", "I", "B", "UP", "S", "BLE"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"]
+"tests/*" = ["S101", "S311"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

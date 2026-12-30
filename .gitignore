@@ -11,3 +11,5 @@ dist/
 # Downloaded files and trained models; sources are listed in DOWNLOADS.md
 data/raw/
 models/
+data/processed/
+runs/
