@@ -1,0 +1,11 @@
+# YOLOX-Nano. LibreYOLO defaults apply to everything that is not listed.
+weights = "LibreYOLOXn.pt"
+image_size = 416
+batch_size = 16
+learning_rate = 0.01
+epochs = 20
+warmup_epochs = 2
+plain_epochs = 4
+validate_every = 5
+seed = 7
+threads = 4

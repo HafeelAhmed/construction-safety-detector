@@ -9,6 +9,7 @@ dependencies = [
     "libreyolo==1.10.0",
     "numpy",
     "pillow",
+    "psutil>=7.2.2",
     "pydantic",
     "torch",
     "torchvision",
@@ -28,7 +29,7 @@ packages = ["src/safety_detector"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["libreyolo.*", "pycocotools.*"]
+module = ["libreyolo.*", "psutil.*", "pycocotools.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

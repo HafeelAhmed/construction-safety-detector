@@ -14,9 +14,10 @@ jobs:
       - run: uv run mypy src tests
       - run: uv run pytest
       # The advisory lists know torch only without the "+cpu" ending.
+      # Ignored: a crash in Pillow's ImageMath, which nothing here uses; no fixed version (2026-12-30).
       - run: |
           uv export --locked --no-emit-project --no-hashes --format requirements-txt | sed 's/+cpu//' > audit.txt
-          uvx pip-audit --strict --no-deps --disable-pip -r audit.txt
+          uvx pip-audit --strict --no-deps --disable-pip --ignore-vuln CVE-2026-137940 -r audit.txt
         shell: bash
   secrets:
     runs-on: ubuntu-latest
