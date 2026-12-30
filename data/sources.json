@@ -1,0 +1,28 @@
+{
+  "gsnvb": {
+    "page": "https://huggingface.co/datasets/LibreYOLO/construction-safety-gsnvb",
+    "licence": "CC BY 4.0",
+    "repo": "LibreYOLO/construction-safety-gsnvb",
+    "revision": "5a26ef51fa718295cb0c7fec1015056dd28f8798",
+    "digest": "7484e9ba94adba8cba1ff3836d0b247a5b1183f214abc05810fdafba94738a39"
+  },
+  "ppe": {
+    "page": "https://docs.ultralytics.com/datasets/detect/construction-ppe/",
+    "licence": "CC BY 4.0",
+    "url": "https://github.com/ultralytics/assets/releases/download/v0.0.0/construction-ppe.zip",
+    "sha256": "e5817aa9c73f33e525d76ca6bc6af4e4eac9dcea9bcfef1cfd1a71c09fbc1232"
+  },
+  "weights": {
+    "licence": "Apache-2.0",
+    "files": {
+      "LibreYOLOXn.pt": {
+        "url": "https://huggingface.co/LibreYOLO/LibreYOLOXn/resolve/cb2fa4e7bc48d46d2433cd9cdf5de6bcef181637/LibreYOLOXn.pt",
+        "sha256": "44ff16f307260616a171fbbae74befe3a5f7a764cdf31d923221fbf046fd4746"
+      },
+      "LibreYOLOXt.pt": {
+        "url": "https://huggingface.co/LibreYOLO/LibreYOLOXt/resolve/8c91d58b18f70392c6a027dae056f61a76ddad0d/LibreYOLOXt.pt",
+        "sha256": "c8ec4707f96b6ec999db7ae799d520989045bf67eee86aafcccd33be58f7f28a"
+      }
+    }
+  }
+}
