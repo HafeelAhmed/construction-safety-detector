@@ -1,0 +1,128 @@
+{
+ "origin": {
+  "date": "2026-12-30",
+  "commit": "839a3b1",
+  "weights_sha256": "44ff16f307260616",
+  "splits_sha256": "bc1ba63e3faa2bd6"
+ },
+ "images": 126,
+ "thresholds": {
+  "person": {
+   "threshold": 0.34,
+   "low": 0.17,
+   "high": 0.42,
+   "f2": 0.8356,
+   "true_boxes": 293
+  },
+  "helmet": {
+   "threshold": 0.95,
+   "low": 0.95,
+   "high": 0.95,
+   "f2": 0.0,
+   "true_boxes": 256
+  },
+  "no_helmet": {
+   "threshold": 0.8,
+   "low": 0.8,
+   "high": 0.95,
+   "f2": 0.0417,
+   "true_boxes": 21
+  },
+  "vest": {
+   "threshold": 0.95,
+   "low": 0.95,
+   "high": 0.95,
+   "f2": 0.0,
+   "true_boxes": 110
+  },
+  "no_vest": {
+   "threshold": 0.67,
+   "low": 0.67,
+   "high": 0.79,
+   "f2": 0.2974,
+   "true_boxes": 97
+  }
+ },
+ "validation": {
+  "ap50/person": {
+   "value": 0.8163,
+   "low": 0.7516,
+   "high": 0.8788
+  },
+  "ap50_95/person": {
+   "value": 0.4347,
+   "low": 0.392,
+   "high": 0.492
+  },
+  "ap50/helmet": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "ap50_95/helmet": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "ap50/no_helmet": {
+   "value": 0.0019,
+   "low": 0.0,
+   "high": 0.0124
+  },
+  "ap50_95/no_helmet": {
+   "value": 0.0004,
+   "low": 0.0,
+   "high": 0.0031
+  },
+  "ap50/vest": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "ap50_95/vest": {
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "ap50/no_vest": {
+   "value": 0.0633,
+   "low": 0.0234,
+   "high": 0.1332
+  },
+  "ap50_95/no_vest": {
+   "value": 0.0161,
+   "low": 0.0058,
+   "high": 0.0348
+  },
+  "map50": {
+   "value": 0.1763,
+   "low": 0.1615,
+   "high": 0.1959
+  },
+  "map50_95": {
+   "value": 0.0902,
+   "low": 0.0816,
+   "high": 0.1025
+  },
+  "recall/no_helmet": {
+   "value": 0.0952,
+   "low": 0.0,
+   "high": 0.2402
+  },
+  "false_alarms_per_image/no_helmet": {
+   "value": 1.2222,
+   "low": 1.0556,
+   "high": 1.4048
+  },
+  "recall/no_vest": {
+   "value": 0.3814,
+   "low": 0.2157,
+   "high": 0.5259
+  },
+  "false_alarms_per_image/no_vest": {
+   "value": 1.5635,
+   "low": 1.3571,
+   "high": 1.8016
+  }
+ }
+}
