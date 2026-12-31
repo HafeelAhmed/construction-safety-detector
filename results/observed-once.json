@@ -1,0 +1,49 @@
+{
+ "about": "Observed once by hand-run scripts that are not in this repository, 2026-12-31. Not reproducible with one command.",
+ "page_against_python": {
+  "photos": "90 original photos, 45 from test and 45 from ppe_test, those with bare heads first; headless Edge 159, new rule",
+  "people_found_by_python": 397,
+  "people_found_by_only_one_of_the_two": 44,
+  "people_found_by_both_with_another_status": 38,
+  "true_bare_heads": 200,
+  "bare_heads_found": {
+   "python": 88,
+   "page": 84
+  },
+  "people_without_helmet": 194,
+  "marked": {
+   "python": 106,
+   "page": 105
+  },
+  "false_helmet_marks": {
+   "python": 34,
+   "page": 31
+  }
+ },
+ "speed_seconds_per_photo": {
+  "device": "AMD Ryzen 7 5800H, 4 threads, headless Edge 159",
+  "photos": 90,
+  "lowest": 0.09,
+  "median": 0.1,
+  "highest": 0.14
+ },
+ "false_alarms_of_tiny_on_test": {
+  "about": "Automated visual review of box-level false alarms; no person has confirmed it.",
+  "helmet": {
+   "looked_at": 25,
+   "of": 25,
+   "label_missing": 12,
+   "real_mistake": 5,
+   "box_too_far_off": 2,
+   "unclear": 6
+  },
+  "vest": {
+   "looked_at": 30,
+   "of": 122,
+   "label_missing": 18,
+   "real_mistake": 6,
+   "box_too_far_off": 1,
+   "unclear": 5
+  }
+ }
+}

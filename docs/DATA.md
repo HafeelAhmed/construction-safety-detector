@@ -49,7 +49,10 @@ at or below 40 were the same picture or the same fixed camera, and those just ab
 - 56 pairs inside gsnvb, 3 inside ppe, none between the sets (the closest differ in 57 bits and are different pictures).
 - The hash missed photos of one rooftop (17 images, two days) that were first spread over three splits. These and two pairs were found in the
   automated visual review described below and are listed in `data/same_scene.json`.
-- Groups stay in one split. A place with more than 5 photos goes to training. Two ppe training images that match ppe validation are left out.
+- **It also missed two pairs across splits, found after the final scoring:** test `ppe_0505` is training `ppe_1084` mirrored (and validation
+  `ppe_0896`), and test `ppe_0002` is training `ppe_0636` with a slightly other crop. The splits and the models were not changed. Without these two
+  test photos the scores hardly move (`results/test-without-copies.json`). More such pairs may exist.
+- Groups that were found stay in one split. A place with more than 5 photos goes to training. Two ppe training images that match ppe validation are left out.
 - Limit: photos from one shoot with other poses or backgrounds, and cropped copies, can still be spread over splits.
 
 ## Label quality

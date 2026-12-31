@@ -3,8 +3,9 @@
 Finds people, helmets and vests in a photo of a work site and marks the people who may lack one of them.
 It runs in your browser: the photo never leaves your computer.
 
-> **A demo, not a safety system.** It misses more than a third of the bare heads in the test photos. A warning means "a person should check
-> this". No warning does not mean that everything is fine.
+> **A demo, not a safety system.** On 258 real test photos the page marked 42 of 71 bare-headed people
+> (59%, 95% interval 46 to 74) and showed 14 of them as "helmet seen". A warning means "a person should check this". No warning
+> does not mean that everything is fine.
 
 ![The page with four people, two of them marked for a check](docs/demo.jpg)
 
@@ -50,6 +51,7 @@ uv run python -m safety_detector.train nano         # 73 minutes here
 uv run python -m safety_detector.train tiny         # 138 minutes here
 uv run python -m safety_detector.evaluate validation
 uv run python -m safety_detector.export             # choose, convert and check the model
+uv run python -m safety_detector.people             # score what the page says about people
 ```
 
 Training uses 4 processor threads. It saves after every epoch and stops when less than 2.5 GB of memory is free; the same command continues.
@@ -77,9 +79,37 @@ flowchart LR
 
 ## Results
 
-Every value is followed by its 95% interval (1,000 resamples of the photos). Source: `results/final.json`.
+Every value is followed by its 95% interval (1,000 resamples of the photos).
 
-**Main test: 258 real photos** (75 bare heads in 33 photos, 174 people without a vest)
+### What the page achieves
+
+The page speaks about people, so this is the number that matters. Source: `results/people.json`, made with the same C++ code as the page.
+
+| | People without it who are marked | Shown as wearing it | False marks per photo |
+|---|---|---|---|
+| Main test, helmet, old rule | 38 of 71, 54% [40, 67] | 18 | 0.10 [0.05, 0.16] |
+| **Main test, helmet, now** | 42 of 71, 59% [46, 74] | 14 | 0.10 [0.05, 0.17] |
+| Main test, vest | 140 of 171, 82% [76, 87] | 22 | 0.39 [0.27, 0.53] |
+| Second test, helmet, old rule | 110 of 177, 62% [54, 72] | 14 | 0.19 [0.12, 0.27] |
+| **Second test, helmet, now** | 116 of 177, 66% [57, 76] | 8 | 0.20 [0.14, 0.28] |
+| Second test, vest | 89 of 128, 70% [61, 80] | 7 | 0.12 [0.06, 0.17] |
+| Validation, helmet, old rule | 9 of 15, 60% [36, 82] | 4 | 0.07 [0.02, 0.14] |
+| **Validation, helmet, now** | 12 of 15, 80% [60, 100] | 1 | 0.08 [0.02, 0.15] |
+| Validation, vest | 82 of 94, 87% [79, 94] | 3 | 0.49 [0.29, 0.75] |
+
+- **How the truth is made:** the labels do not say whose head is whose. The true boxes go through the same matching code, which gives each person
+  the head and torso labels that belong to them. A few labels belong to no labelled person, so there are 71 people for 75 bare-head labels. People without such a label are "not known"; a mark on them counts as false. A mistake in the
+  matching itself can therefore stay unseen.
+- **The rule changed after the first scoring.** When a helmet and a bare head were found at the same place, the page used to show "helmet seen".
+  Now the bare head wins if the boxes overlap by more than 0.3. The value was chosen on validation (the same result from 0.05 to 0.3).
+  For vests the same rule gave one more person and eight more false marks there, so vests keep the old rule.
+- **The "now" numbers on the test sets are not a fresh test:** a review of the test photos revealed this fault.
+
+### What the detector achieves, box by box
+
+Source: `results/final.json`. These scores do not depend on the rule above.
+
+**Main test: 258 real photos** (75 bare-head labels in 33 photos, 174 labels for a missing vest)
 
 | | Baseline | Nano | **Tiny (chosen)** |
 |---|---|---|---|
@@ -90,7 +120,7 @@ Every value is followed by its 95% interval (1,000 resamples of the photos). Sou
 | Missing vests found (recall) | 0.42 [0.34, 0.50] | 0.77 [0.70, 0.83] | 0.87 [0.82, 0.92] |
 | False vest alarms per photo | 1.64 [1.45, 1.81] | 0.30 [0.20, 0.41] | 0.47 [0.34, 0.61] |
 
-**Second test: 200 Construction-PPE pictures**, probably AI-generated (179 bare heads, 130 people without a vest)
+**Second test: 200 Construction-PPE pictures**, probably AI-generated (179 bare-head labels, 130 labels for a missing vest)
 
 | | Baseline | Nano | **Tiny (chosen)** |
 |---|---|---|---|
@@ -101,8 +131,9 @@ Every value is followed by its 95% interval (1,000 resamples of the photos). Sou
 | Missing vests found (recall) | 0.52 [0.41, 0.64] | 0.58 [0.48, 0.70] | 0.69 [0.61, 0.78] |
 | False vest alarms per photo | 1.19 [1.05, 1.34] | 0.04 [0.01, 0.07] | 0.21 [0.12, 0.32] |
 
-- **Baseline:** the pretrained Nano model, which knows only "person", with a warning for everybody at the usual place of a head and body.
-  Its boxes often miss the exact place, which explains part of its low recall.
+- **Baseline:** the pretrained Nano model, which knows only "person". It warns for every person it finds with a score above its limits (0.80 for
+  helmets, 0.67 for vests), at the usual place of a head and body. Its boxes often miss the exact place, which explains part of its low recall.
+  It cannot output helmets or vests, so its mAP contains two zeros.
 - **Nano and Tiny:** two sizes of the same detector, 25 epochs each.
 - Tiny was chosen on 126 validation photos by a rule fixed before (highest mAP at 0.5: 0.786 against 0.779). **On the main test the intervals of
   Nano and Tiny overlap for every measure in the table, so this does not prove that Tiny is better.** On the second test Tiny finds more, with about
@@ -111,13 +142,18 @@ Every value is followed by its 95% interval (1,000 resamples of the photos). Sou
   0.16, so it is uncertain. The limits favour finding people over avoiding false alarms.
 - The exported model gives the same results as the original on the validation photos: at most 0.0006 pixels and 0.00002 in score apart
   (`results/export.json`).
-- **Speed:** 0.09 to 0.16 seconds per photo in headless Edge 159 on an AMD Ryzen 7 5800H, 4 threads. Ten photos with large people, one run.
-  On those ten the page and Python found the same boxes (scores up to 0.04 apart, because browsers shrink photos a little differently).
+- **Two test photos have a copy in training**, found after the scoring. Without them Tiny's mAP at 0.5 on the main test is 0.797 instead of 0.798
+  (`results/test-without-copies.json`). There may be more, see [docs/DATA.md](docs/DATA.md).
+- **Speed:** 0.09 to 0.14 seconds per photo, median 0.10, in headless Edge 159 on an AMD Ryzen 7 5800H, 4 threads. 90 photos, observed once
+  (`results/observed-once.json`).
+- **The page and Python do not always agree**, probably because browsers shrink photos a little differently. On 90 photos chosen for their bare heads,
+  Python found 397 people; 44 were found by only one of the two, and 38 had another status. The totals are close: 105 people without a helmet marked
+  by the page and 106 by Python, of 194. The scores in the tables come from Python.
 
 ### Are the false alarms really false?
 
 Many people in the main test have no label, so a correct warning can count as a false alarm. An automated visual review looked at the photos
-again. **No person has confirmed it**, and the scores above were not changed.
+again (`results/observed-once.json`). **No person has confirmed it**, and the scores above were not changed. It counts boxes, not people.
 
 | False alarms by Tiny on the main test | Looked at | Label missing: the warning looks right | Real mistake | Right person, box too far off | Unclear |
 |---|---|---|---|---|---|

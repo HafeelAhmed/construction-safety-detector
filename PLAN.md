@@ -14,7 +14,7 @@ The only status file for this project.
 CI (lint, types, tests) is written but has not run yet: the project is not on GitHub. C++: Box post-processing (overlap filtering, matching helmets and vests to people), compiled to WebAssembly for the browser and tested natively.
 
 ## Baseline
-The pretrained Nano detector without training, warning for everybody. Then Nano with short training, compared with Tiny.
+The pretrained Nano detector without training, warning for every person it finds above its limits. Then Nano with short training, compared with Tiny.
 
 ## Training
 Done on 2026-12-30 and 31: Nano 73.1 minutes, peak memory 2.12 GB; Tiny 137.5 minutes, 2.47 GB. 25 epochs each.
@@ -43,7 +43,13 @@ Test difficult cases: distance, dust, low light and partly hidden people.
 
 Results come only from the evaluation script and are saved in `results/`.
 
+## After an independent review (2026-12-31)
+- A bare head now wins over a helmet at the same place; whole people are scored (`results/people.json`).
+- Two test photos with a copy in training were found; scores without them: `results/test-without-copies.json`.
+- No retraining, no new thresholds, `results/final.json` unchanged.
+
 ## Open
+- More copies between the splits may exist. A next version should split again and train again.
 - The rights to the gsnvb photos, and whether trained weights may be shared (see README).
 - A licence for this project's own code.
 - No person has checked the labels or the review of false alarms.
