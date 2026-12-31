@@ -24,7 +24,8 @@ You need about 5 GB of free disk space (the folder takes 3.2 GB here, plus the u
    uv run python -m safety_detector.download
    uv run python -m safety_detector.build_cpp
    ```
-   The download is about 0.8 GB (photos and start weights).
+   The download is about 0.8 GB (photos and start weights) in thousands of small files, and took over half an hour in the last test. If it
+   seems stuck, press Ctrl+C and run the same line again: it continues. The first build of the C++ code takes about two minutes.
 4. Get a trained model. The trained weights are not in this repository (see [Rights](#rights-to-the-photos-and-the-trained-model)).
    - If `models/detector.onnx` is already on your computer, skip this step.
    - Otherwise train it, about 3.5 hours: see [Train it yourself](#train-it-yourself).
