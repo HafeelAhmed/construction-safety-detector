@@ -12,6 +12,7 @@ const LOOK = {
 };
 
 const file = document.querySelector("#file");
+const sample = document.querySelector("#sample");
 const status = document.querySelector("#status");
 const canvas = document.querySelector("#picture");
 const people = document.querySelector("#people");
@@ -29,12 +30,13 @@ async function load(path) {
 }
 
 async function start() {
-  ort.env.wasm.wasmPaths = "/runtime/";
-  ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
-  const settings = await (await load("/settings.json")).json();
-  const model = await (await load("/detector.onnx")).arrayBuffer();
+  ort.env.wasm.wasmPaths = new URL("runtime/", document.baseURI).href;
+  // Browsers allow several threads only if the server sends two special headers; plain hosts do not.
+  ort.env.wasm.numThreads = crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+  const settings = await (await load("settings.json")).json();
+  const model = await (await load("detector.onnx")).arrayBuffer();
   const session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
-  const code = await WebAssembly.instantiate(await (await load("/boxes.wasm")).arrayBuffer());
+  const code = await WebAssembly.instantiate(await (await load("boxes.wasm")).arrayBuffer());
   return { settings, session, boxes: code.instance.exports };
 }
 
@@ -159,19 +161,25 @@ async function check(parts, picture) {
 
 try {
   const parts = await start();
-  file.disabled = false;
-  say("Ready.");
-  file.addEventListener("change", async () => {
-    if (!file.files.length) return;
-    file.disabled = true;
+  const lock = (locked) => { file.disabled = locked; sample.disabled = locked; };
+  const run = async (picture) => {
+    lock(true);
     try {
-      await check(parts, file.files[0]);
+      await check(parts, await picture());
     } catch (error) {
       console.error(error);
       say("Something went wrong with this photo.", true);
     } finally {
-      file.disabled = false;
+      lock(false);
     }
+  };
+  lock(false);
+  say("Ready.");
+  file.addEventListener("change", () => file.files.length && run(() => file.files[0]));
+  sample.addEventListener("click", async () => {
+    file.value = "";
+    await run(async () => (await load("sample.jpg")).blob());
+    sample.focus(); // a disabled button loses the focus
   });
 } catch (error) {
   console.error(error);

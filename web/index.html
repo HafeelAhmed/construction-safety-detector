@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Pictures cannot leave the page: it may only talk to the address it came from. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Helmet and vest check (demo)</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
@@ -15,7 +17,11 @@
   <p>Choose a photo of a work site. It stays on this computer: the page does all the work in your browser and stores nothing.</p>
   <label for="file">Photo (JPEG, PNG or WebP, up to 15 MB)</label>
   <input id="file" type="file" accept="image/jpeg,image/png,image/webp" disabled>
-  <p id="status" role="status">Loading the model…</p>
+  <p><button id="sample" type="button" disabled>No photo? Try the sample picture</button></p>
+  <p class="small">Sample: <a href="https://docs.ultralytics.com/datasets/detect/construction-ppe/">Ultralytics Construction-PPE Dataset</a>,
+    Ultralytics team, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, made smaller. It is probably AI-generated, and was
+    picked because it shows both marked and unmarked people, so it says nothing about quality.</p>
+  <p id="status" role="status">Loading the model (about 35 MB)…</p>
   <canvas id="picture" hidden></canvas>
   <ul id="legend" hidden>
     <li class="missing">possibly missing helmet or vest</li>
@@ -23,8 +29,15 @@
     <li class="unknown">could not tell</li>
   </ul>
   <ol id="people"></ol>
+  <h2>Limits</h2>
+  <ul>
+    <li>On 258 real test photos the page marked 42 of 71 bare-headed people and showed 14 of them as “helmet seen”.</li>
+    <li>Bare heads that are far away, in poor light or under a cap are among those it misses.</li>
+    <li>Not certified, not tested on a real site, and not meant for decisions about people. Tested only in Edge on Windows.</li>
+  </ul>
+  <p class="small"><a href="licences.txt">Licences</a></p>
 </main>
-<script src="/runtime/ort.wasm.min.js"></script>
-<script type="module" src="/app.js"></script>
+<script src="runtime/ort.wasm.min.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

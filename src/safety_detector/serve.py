@@ -1,14 +1,15 @@
 """Serves the demo page on this computer only.
 
-Run: uv run python -m safety_detector.serve
+Run: uv run python -m safety_detector.serve [--open]
 The page does all work in the browser. The server hands out fixed files and accepts no uploads.
 """
 
 import argparse
 import sys
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from safety_detector.build_cpp import WASM
+from safety_detector.build_cpp import LICENCES, WASM
 from safety_detector.download import ROOT, RUNTIME, RUNTIME_FILES
 from safety_detector.export import MODEL
 
@@ -20,6 +21,8 @@ TYPES = {
     ".mjs": "text/javascript; charset=utf-8",
     ".json": "application/json",
     ".wasm": "application/wasm",
+    ".jpg": "image/jpeg",
+    ".txt": "text/plain; charset=utf-8",
     ".onnx": "application/octet-stream",
 }
 FILES = {
@@ -27,17 +30,15 @@ FILES = {
     "/style.css": WEB / "style.css",
     "/app.js": WEB / "app.js",
     "/settings.json": WEB / "settings.json",
+    "/sample.jpg": WEB / "sample.jpg",
+    "/licences.txt": LICENCES,
     "/boxes.wasm": WASM,
     "/detector.onnx": MODEL,
     **{f"/runtime/{name}": RUNTIME / name for name in RUNTIME_FILES},
 }
 HEADERS = {
-    # Pictures cannot leave the page: it may only talk to this address.
-    "Content-Security-Policy": (
-        "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; "
-        "style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; "
-        "form-action 'none'; frame-ancestors 'none'"
-    ),
+    # The rest of the policy is in index.html, so that it also holds on other servers.
+    "Content-Security-Policy": "frame-ancestors 'none'",
     # These two let the browser use several threads.
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Embedder-Policy": "require-corp",
@@ -76,7 +77,9 @@ def main() -> None:
     """Check that everything is there, then serve until Ctrl+C."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8004)
-    port = parser.parse_args().port
+    parser.add_argument("--open", action="store_true", help="also open the browser")
+    arguments = parser.parse_args()
+    port = arguments.port
     if missing := [str(path.relative_to(ROOT)) for path in FILES.values() if not path.is_file()]:
         raise SystemExit(f"missing: {', '.join(missing)}. See the README for the earlier steps.")
     try:
@@ -85,6 +88,8 @@ def main() -> None:
         raise SystemExit(f"cannot use port {port}: {error}. Try --port 8010.") from error
     with server:
         print(f"Open http://127.0.0.1:{port} in your browser. Stop with Ctrl+C.", flush=True)
+        if arguments.open:
+            webbrowser.open(f"http://127.0.0.1:{port}")
         try:
             server.serve_forever()
         except KeyboardInterrupt:
