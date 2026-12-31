@@ -1,6 +1,7 @@
 """The same checks run on the native library and on the WebAssembly file the page uses."""
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -9,7 +10,8 @@ import torch
 import wasmtime
 from libreyolo.postprocess.common import postprocess_detections
 
-from safety_detector.build_cpp import WASM, build
+from safety_detector.build_cpp import LICENCES, WASM, build
+from safety_detector.download import ROOT
 from safety_detector.labels import HELMET, NO_HELMET, NO_VEST, PERSON, VEST
 from safety_detector.metrics import Array
 from safety_detector.people import native_finder
@@ -21,6 +23,13 @@ Find = Callable[..., Array]
 @pytest.fixture(scope="module")
 def built() -> None:
     build()
+
+
+@pytest.mark.parametrize("path", [WASM, LICENCES], ids=lambda path: path.name)
+def test_published_files_hold_no_local_path(path: Path, built: None) -> None:
+    content = path.read_bytes().replace(b"\\", b"/").lower()
+    for folder in (ROOT, Path.home()):
+        assert folder.as_posix().lower().encode() not in content
 
 
 def native() -> Find:

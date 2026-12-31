@@ -19,7 +19,8 @@ a { color: var(--fine); }
 label { display: block; font-weight: 600; margin-top: 1.25rem; }
 input, button { font: inherit; max-width: 100%; }
 input { margin: .4rem 0; }
-button { padding: .5rem .9rem; cursor: pointer; }
+button, input, ::file-selector-button { min-height: 44px; }
+button, ::file-selector-button { font: inherit; padding: .5rem .9rem; cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--fine); outline-offset: 2px; }
 canvas { display: block; max-width: 100%; height: auto; border-radius: 4px; }

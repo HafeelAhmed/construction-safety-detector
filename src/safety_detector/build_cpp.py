@@ -55,6 +55,7 @@ def compile_both() -> None:
     compiler = [sys.executable, "-m", "ziglang", "c++", *STRICT, source]
     subprocess.run([*compiler, "-shared", "-fPIC", "-o", str(NATIVE)], check=True)  # noqa: S603
     wasm = ["-target", "wasm32-freestanding", "-nostdlib", "-Wl,--no-entry"]
+    wasm += ["-s"]  # without debug data, which holds the folder names of this computer
     wasm += [f"-Wl,--export={name}" for name in EXPORTS]
     subprocess.run([*compiler, *wasm, "-o", str(WASM)], check=True)  # noqa: S603
 
