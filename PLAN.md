@@ -5,18 +5,20 @@ The only status file for this project.
 ## Milestones
 - [x] **1. Choose and check the data.** Done when label quality and licence are documented. See `docs/DATA.md`; open: the rights to
   the photos with agency watermarks must be decided before anything is published.
-- [ ] **2. Baseline training.** Done when mAP and recall are saved.
-- [ ] **3. Improve the model.** Done when changes are compared with the baseline.
-- [ ] **4. Export to ONNX.** Done when its results match the original within a stated tolerance.
-- [ ] **5. Browser demo.** Done when an uploaded image is processed on the user's device.
+- [x] **2. Baseline training.** Done when mAP and recall are saved. Nano: `results/nano-validation.json`, `results/final.json`.
+- [x] **3. Improve the model.** Done when changes are compared with the baseline. Tiny against Nano: `results/final.json`;
+  the difference is not proven on the main test.
+- [x] **4. Export to ONNX.** Done when its results match the original within a stated tolerance. `results/export.json`.
+- [x] **5. Browser demo.** Done when an uploaded image is processed on the user's device. Tested in Edge on Windows only.
 
-CI (lint, types, tests) is added in milestone 1. C++: Box post-processing (overlap filtering, matching helmets and vests to people), compiled to WebAssembly for the browser and tested natively. Added in milestone 5.
+CI (lint, types, tests) is written but has not run yet: the project is not on GitHub. C++: Box post-processing (overlap filtering, matching helmets and vests to people), compiled to WebAssembly for the browser and tested natively.
 
 ## Baseline
-The smallest pretrained detector with default training settings.
+The pretrained Nano detector without training, warning for everybody. Then Nano with short training, compared with Tiny.
 
-## Training plan (proposed, waits for approval)
-Measured on the processor, 4 threads, 416 pixels, 16 images per step, 50 steps each (`results/timing-*.json`). Changing the schedule in
+## Training
+Done on 2026-12-31: Nano 73.1 minutes, peak memory 2.12 GB; Tiny 137.5 minutes, 2.47 GB. 25 epochs each.
+The plan before it, measured on the processor, 4 threads, 416 pixels, 16 images per step, 50 steps each (`results/timing-*.json`). Changing the schedule in
 `config/` does not change the time per step.
 
 | Model | Seconds per step (mosaic / plain) | Minutes per epoch of 101 steps | 25 epochs | Peak memory |
@@ -24,8 +26,6 @@ Measured on the processor, 4 threads, 416 pixels, 16 images per step, 50 steps e
 | Nano (baseline) | 1.75 / 1.57 | 2.9 / 2.6 | 72 min | 2.1 GB |
 | Tiny | 3.23 / 3.02 | 5.4 / 5.1 | 134 min | 2.5 GB |
 
-Together 3.4 hours, about 3.8 with 10% allowed for validation and saving (not measured). Both get 25 epochs, so they can be compared.
-Every epoch is saved, so at most about 6 minutes are lost. Run in blocks of up to 60 minutes.
 LibreYOLO's default is 300 epochs, about 15 hours for Nano and 27 for Tiny. A longer run would probably score higher; how much is not measured.
 
 ## Choice made on validation, before the test sets were scored
@@ -42,3 +42,9 @@ Validation has only 21 bare heads, so these thresholds are uncertain (`results/*
 Test difficult cases: distance, dust, low light and partly hidden people.
 
 Results come only from the evaluation script and are saved in `results/`.
+
+## Open
+- The rights to the gsnvb photos, and whether trained weights may be shared (see README).
+- A licence for this project's own code.
+- No person has checked the labels or the review of false alarms.
+- Distance, dust, low light and partly hidden people have no score of their own: the photos are not marked for this.
