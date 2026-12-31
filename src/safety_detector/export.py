@@ -18,7 +18,15 @@ from libreyolo.preprocess.yolox import preprocess_image
 
 from safety_detector.classes import CLASSES
 from safety_detector.download import MODELS, ROOT
-from safety_detector.evaluate import OVERLAP, RESULTS, choose_model, load_split, origin, weights_of
+from safety_detector.evaluate import (
+    OVERLAP,
+    RESULTS,
+    SAME_HEAD,
+    choose_model,
+    load_split,
+    origin,
+    weights_of,
+)
 from safety_detector.metrics import Array
 from safety_detector.prepare import PROCESSED, SIZE, write_json
 
@@ -99,7 +107,16 @@ def main() -> None:
     os.replace(temporary, MODEL)
     write_json(RESULTS / "export.json", report)
     limits = [reports[name]["thresholds"][label]["threshold"] for label in CLASSES]
-    write_json(SETTINGS, {"size": SIZE, "overlap": OVERLAP, "limits": limits, "model": name})
+    write_json(
+        SETTINGS,
+        {
+            "size": SIZE,
+            "overlap": OVERLAP,
+            "same_head": SAME_HEAD,
+            "limits": limits,
+            "model": name,
+        },
+    )
 
 
 if __name__ == "__main__":

@@ -1,6 +1,5 @@
 """The same checks run on the native library and on the WebAssembly file the page uses."""
 
-import ctypes
 from collections.abc import Callable
 from typing import Any
 
@@ -10,9 +9,10 @@ import torch
 import wasmtime
 from libreyolo.postprocess.common import postprocess_detections
 
-from safety_detector.build_cpp import NATIVE, WASM, build
+from safety_detector.build_cpp import WASM, build
 from safety_detector.labels import HELMET, NO_HELMET, NO_VEST, PERSON, VEST
 from safety_detector.metrics import Array
+from safety_detector.people import native_finder
 
 NOT_SEEN, WORN, MISSING = range(3)
 Find = Callable[..., Array]
@@ -24,19 +24,12 @@ def built() -> None:
 
 
 def native() -> Find:
-    library = ctypes.CDLL(str(NATIVE))
-    for name in ("input", "output", "limits"):
-        getattr(library, name).restype = ctypes.POINTER(ctypes.c_float)
-    library.find.argtypes = [ctypes.c_int, *[ctypes.c_float] * 4]
+    library = native_finder()
 
-    def find(rows: Array, limit: float, size: tuple[float, float], ratio: float) -> Array:
-        np.ctypeslib.as_array(library.input(), (3549 * 10,))[: rows.size] = rows.ravel()
-        np.ctypeslib.as_array(library.limits(), (5,))[:] = limit
-        count = library.find(len(rows), *size, ratio, 0.45)
-        if count < 0:
-            raise ValueError("impossible arguments")
-        found = np.ctypeslib.as_array(library.output(), (300, 9))[:count]
-        return np.array(found, dtype=float)
+    def find(
+        rows: Array, limit: float, size: tuple[float, float], ratio: float, same: float = 2.0
+    ) -> Array:
+        return library(rows, limit, size, ratio, 0.45, same)
 
     return find
 
@@ -47,10 +40,12 @@ def webassembly() -> Find:
     exports: Any = wasmtime.Instance(store, module, []).exports(store)
     memory = exports["memory"]
 
-    def find(rows: Array, limit: float, size: tuple[float, float], ratio: float) -> Array:
+    def find(
+        rows: Array, limit: float, size: tuple[float, float], ratio: float, same: float = 2.0
+    ) -> Array:
         memory.write(store, rows.astype("<f4").tobytes(), exports["input"](store))
         memory.write(store, np.full(5, limit, "<f4").tobytes(), exports["limits"](store))
-        count = exports["find"](store, len(rows), *map(float, size), ratio, 0.45)
+        count = exports["find"](store, len(rows), *map(float, size), ratio, 0.45, same)
         if count < 0:
             raise ValueError("impossible arguments")
         start = exports["output"](store)
@@ -92,6 +87,25 @@ def test_statuses_by_hand(find: Find) -> None:
     assert people == {0: (MISSING, WORN), 200: (WORN, MISSING), 350: (NOT_SEEN, NOT_SEEN)}
     alone = found[(found[:, 0] == NO_HELMET) & (found[:, 2] == 500)]
     assert alone[0, 6] == -1
+
+
+def test_a_bare_head_wins_where_a_helmet_covers_the_same_place(find: Find) -> None:
+    rows = np.array(
+        [
+            raw(PERSON, 0.9, 0, 0, 100, 300),
+            raw(HELMET, 0.59, 30, 0, 70, 38),  # a little higher than the bare head
+            raw(NO_HELMET, 0.79, 30, 4, 70, 46),
+            raw(VEST, 0.8, 20, 60, 80, 160),
+            raw(NO_VEST, 0.6, 22, 62, 80, 160),
+            raw(PERSON, 0.85, 200, 0, 300, 300),
+            raw(HELMET, 0.8, 230, 0, 270, 30),
+            raw(NO_HELMET, 0.7, 230, 40, 270, 80),  # below the helmet, so another place
+        ]
+    )
+    old, new = (find(rows, 0.5, (600, 400), 1.0, same) for same in (2.0, 0.3))
+    states = [[tuple(r[7:]) for r in found if r[0] == PERSON] for found in (old, new)]
+    assert states[0] == [(WORN, WORN), (WORN, NOT_SEEN)]
+    assert states[1] == [(MISSING, WORN), (WORN, NOT_SEEN)]
 
 
 def test_overlapping_people_keep_their_own_heads(find: Find) -> None:

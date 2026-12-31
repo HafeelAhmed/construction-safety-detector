@@ -56,6 +56,12 @@ void sort_by_score(Box* boxes, int count) {
   }
 }
 
+// Do they overlap (shared part of their joint area) by more than limit?
+bool overlap(const Box& a, const Box& b, float limit) {
+  const float both = shared_area(a, b);
+  return both > limit * (area(a) + area(b) - both);
+}
+
 // Keeps the best box of each class where several overlap by more than max_overlap.
 int remove_doubles(int count, float max_overlap) {
   int kept = 0;
@@ -63,9 +69,7 @@ int remove_doubles(int count, float max_overlap) {
     const Box& box = candidates[i];
     bool keep = true;
     for (int j = 0; j < kept && keep; ++j) {
-      if (found[j].label != box.label) continue;
-      const float both = shared_area(found[j], box);
-      keep = both <= max_overlap * (area(found[j]) + area(box) - both);
+      keep = found[j].label != box.label || !overlap(found[j], box, max_overlap);
     }
     if (keep) found[kept++] = box;
   }
@@ -99,7 +103,9 @@ int find_person(const Box& item, int count) {
 
 // The status of one person from two opposite classes. For heads the higher item decides, so that a
 // helmet carried in the hand does not count as worn; for torsos the better score decides.
-Status status(int person, int count, int worn, int missing) {
+// Where a helmet wins but a bare head covers the same place (overlap above same_head), the detector
+// is in doubt, and doubt is a warning. For vests this gave mostly false marks on validation.
+Status status(int person, int count, int worn, int missing, float same_head) {
   int best = -1;
   for (int i = 0; i < count; ++i) {
     if (owner[i] != person || (found[i].label != worn && found[i].label != missing)) continue;
@@ -109,7 +115,15 @@ Status status(int person, int count, int worn, int missing) {
     if (better) best = i;
   }
   if (best < 0) return kNotSeen;
-  return found[best].label == worn ? kWorn : kPossiblyMissing;
+  if (found[best].label == missing) return kPossiblyMissing;
+  if (worn != kHelmet) return kWorn;
+  for (int i = 0; i < count; ++i) {
+    if (owner[i] == person && found[i].label == missing &&
+        overlap(found[i], found[best], same_head)) {
+      return kPossiblyMissing;
+    }
+  }
+  return kWorn;
 }
 
 }  // namespace
@@ -120,7 +134,8 @@ EXPORT float* limits() { return class_limits; }  // lowest score per class
 
 // rows: rows written to input(). width, height: size of the original image. ratio: how much it was
 // shrunk for the detector. Returns the number of rows in output(), or -1 for impossible arguments.
-EXPORT int find(int rows, float width, float height, float ratio, float max_overlap) {
+EXPORT int find(int rows, float width, float height, float ratio, float max_overlap,
+                float same_head) {
   if (rows < 0 || rows > kMaxRows || !(ratio > 0) || !(width > 0) || !(height > 0)) return -1;
   int count = 0;
   for (int row = 0; row < rows; ++row) {
@@ -156,8 +171,8 @@ EXPORT int find(int rows, float width, float height, float ratio, float max_over
     out[4] = found[i].x2;
     out[5] = found[i].y2;
     out[6] = static_cast<float>(owner[i]);
-    out[7] = static_cast<float>(person ? status(i, count, kHelmet, kNoHelmet) : kNotSeen);
-    out[8] = static_cast<float>(person ? status(i, count, kVest, kNoVest) : kNotSeen);
+    out[7] = static_cast<float>(person ? status(i, count, kHelmet, kNoHelmet, same_head) : kNotSeen);
+    out[8] = static_cast<float>(person ? status(i, count, kVest, kNoVest, same_head) : kNotSeen);
   }
   return count;
 }

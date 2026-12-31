@@ -1,6 +1,7 @@
 {
  "size": 416,
  "overlap": 0.45,
+ "same_head": 0.3,
  "limits": [
   0.14,
   0.29,

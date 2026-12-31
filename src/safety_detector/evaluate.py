@@ -2,6 +2,7 @@
 
 Run: uv run python -m safety_detector.evaluate validation   # scores and thresholds, repeat freely
      uv run python -m safety_detector.evaluate final        # test and ppe_test, once
+     uv run python -m safety_detector.evaluate copies       # saved test predictions, fewer photos
 """
 
 import argparse
@@ -22,12 +23,16 @@ from safety_detector.classes import CLASSES, WARNINGS
 from safety_detector.download import MODELS, ROOT
 from safety_detector.labels import NO_HELMET, NO_VEST, PERSON
 from safety_detector.metrics import Array, choose_threshold, evaluate
-from safety_detector.prepare import PROCESSED, write_json
+from safety_detector.prepare import PROCESSED, find_images, write_json
 
 RESULTS = ROOT / "results"
 NAMES = ("baseline", "nano", "tiny")
 LOWEST_SCORE = 0.01  # AP needs the weak predictions too
 OVERLAP = 0.45  # LibreYOLO's default for removing double boxes
+# A bare head wins over a helmet that overlaps it by more; chosen on validation, results/people.json
+SAME_HEAD = 0.3
+# Test photos with a copy in training, found after the final scoring (docs/DATA.md).
+COPIES = ("ppe_0002_", "ppe_0505_")
 Predict = Callable[[Path], Array]
 
 
@@ -178,10 +183,28 @@ def score_final() -> None:
     write_json(target, final)
 
 
+def score_without_copies() -> None:
+    """Score the saved test predictions again without the photos in COPIES."""
+    names = [path.name for path, *_ in find_images()]
+    copies = {f"gsnvb-{n:04d}" for n, name in enumerate(names) if name.startswith(COPIES)}
+    images, truth = load_split(PROCESSED / "test")
+    kept = [n for n, path in enumerate(images) if path.stem not in copies]
+    if len(copies) != len(COPIES) or len(kept) != len(images) - len(COPIES):
+        raise ValueError(f"expected the test photos {COPIES}, found {sorted(copies)}")
+    final = json.loads((RESULTS / "final.json").read_text(encoding="utf-8"))
+    report: dict[str, Any] = {"left_out": sorted(copies), "images": len(kept)}
+    for name in NAMES:
+        with np.load(ROOT / "runs" / f"{name}-test.npz") as saved:
+            predictions = [saved[images[n].stem] for n in kept]
+        report[name] = evaluate([truth[n] for n in kept], predictions, final[name]["thresholds"])
+        print(name, report[name]["map50"])
+    write_json(RESULTS / "test-without-copies.json", report)
+
+
 def main() -> None:
     """Run the step named on the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["validation", "final"])
+    parser.add_argument("step", choices=["validation", "final", "copies"])
     parser.add_argument("names", nargs="*", help="models to validate, default all")
     options = parser.parse_args()
     if unknown := set(options.names) - set(NAMES):
@@ -190,6 +213,9 @@ def main() -> None:
     RESULTS.mkdir(exist_ok=True)
     if options.step == "final":
         score_final()
+        return
+    if options.step == "copies":
+        score_without_copies()
         return
     for name in options.names or NAMES:
         report = score_validation(name)

@@ -58,14 +58,14 @@ function prepare(image, size) {
 }
 
 async function detect({ settings, session, boxes }, image) {
-  const { size, overlap, limits } = settings;
+  const { size, overlap, same_head: sameHead, limits } = settings;
   const { input, ratio } = prepare(image, size);
   const tensor = new ort.Tensor("float32", input, [1, 3, size, size]);
   const result = await session.run({ [session.inputNames[0]]: tensor });
   const { data, dims } = result[session.outputNames[0]];
   new Float32Array(boxes.memory.buffer, boxes.input(), data.length).set(data);
   new Float32Array(boxes.memory.buffer, boxes.limits(), limits.length).set(limits);
-  const count = boxes.find(dims[1], image.width, image.height, ratio, overlap);
+  const count = boxes.find(dims[1], image.width, image.height, ratio, overlap, sameHead);
   if (count < 0) throw new Error("the box code refused its input");
   const rows = new Float32Array(boxes.memory.buffer, boxes.output(), count * ROW);
   return Array.from({ length: count }, (_, i) => {
