@@ -13,7 +13,7 @@ both marked and unmarked people, so it says nothing about quality: see the resul
 
 ## Run it on Windows
 
-You need about 6 GB of disk space, 3 GB of free memory and an internet connection for the first two steps. No graphics card is needed.
+You need about 5 GB of free disk space (the folder takes 3.2 GB here, plus the uv cache), 3 GB of free memory and an internet connection for the first two steps. No graphics card is needed.
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) (it brings the right Python) and [Git](https://git-scm.com/downloads).
 2. Open PowerShell in the project folder.

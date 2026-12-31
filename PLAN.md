@@ -17,7 +17,7 @@ CI (lint, types, tests) is written but has not run yet: the project is not on Gi
 The pretrained Nano detector without training, warning for everybody. Then Nano with short training, compared with Tiny.
 
 ## Training
-Done on 2026-12-31: Nano 73.1 minutes, peak memory 2.12 GB; Tiny 137.5 minutes, 2.47 GB. 25 epochs each.
+Done on 2026-12-30 and 31: Nano 73.1 minutes, peak memory 2.12 GB; Tiny 137.5 minutes, 2.47 GB. 25 epochs each.
 The plan before it, measured on the processor, 4 threads, 416 pixels, 16 images per step, 50 steps each (`results/timing-*.json`). Changing the schedule in
 `config/` does not change the time per step.
 
