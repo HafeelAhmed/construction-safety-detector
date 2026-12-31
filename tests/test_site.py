@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from safety_detector.serve import WEB
+from safety_detector.serve import FILES, WEB
 from safety_detector.site import write_site
 
 
@@ -25,6 +25,12 @@ def test_a_missing_file_keeps_the_old_folder(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match=r"missing: .*detector\.onnx"):
         write_site({"/detector.onnx": tmp_path / "detector.onnx"}, site)
     assert site.is_dir()
+
+
+def test_no_mjs_address() -> None:
+    # Python's own file server sends .mjs as text/plain on some Windows PCs.
+    assert "/runtime/ort-wasm-simd-threaded.js" in FILES
+    assert not [address for address in FILES if address.endswith(".mjs")]
 
 
 @pytest.mark.parametrize("name", ["index.html", "app.js", "style.css"])

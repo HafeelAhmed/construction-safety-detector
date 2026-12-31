@@ -30,7 +30,8 @@ async function load(path) {
 }
 
 async function start() {
-  ort.env.wasm.wasmPaths = new URL("runtime/", document.baseURI).href;
+  const runtime = new URL("runtime/ort-wasm-simd-threaded", document.baseURI).href;
+  ort.env.wasm.wasmPaths = { mjs: `${runtime}.js`, wasm: `${runtime}.wasm` };
   // Browsers allow several threads only if the server sends two special headers; plain hosts do not.
   ort.env.wasm.numThreads = crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
   const settings = await (await load("settings.json")).json();

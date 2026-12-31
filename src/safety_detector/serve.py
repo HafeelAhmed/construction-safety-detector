@@ -34,7 +34,8 @@ FILES = {
     "/licences.txt": LICENCES,
     "/boxes.wasm": WASM,
     "/detector.onnx": MODEL,
-    **{f"/runtime/{name}": RUNTIME / name for name in RUNTIME_FILES},
+    # Some plain servers send .mjs files as text, which browsers refuse to run; .js is safe.
+    **{f"/runtime/{name.replace('.mjs', '.js')}": RUNTIME / name for name in RUNTIME_FILES},
 }
 HEADERS = {
     # The rest of the policy is in index.html, so that it also holds on other servers.
