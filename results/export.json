@@ -1,0 +1,15 @@
+{
+ "model": "tiny",
+ "origin": {
+  "date": "2026-12-31",
+  "commit": "97b4cf0",
+  "weights_sha256": "1720a60a0c9b1867",
+  "splits_sha256": "bc1ba63e3faa2bd6"
+ },
+ "images": 126,
+ "largest_pixel_difference": 0.000641,
+ "largest_score_difference": 2.27e-05,
+ "pixel_tolerance": 0.5,
+ "score_tolerance": 0.001,
+ "megabytes": 20.2
+}
