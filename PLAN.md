@@ -28,6 +28,11 @@ Together 3.4 hours, about 3.8 with 10% allowed for validation and saving (not me
 Every epoch is saved, so at most about 6 minutes are lost. Run in blocks of up to 60 minutes.
 LibreYOLO's default is 300 epochs, about 15 hours for Nano and 27 for Tiny. A longer run would probably score higher; how much is not measured.
 
+## Choice made on validation, before the test sets were scored
+Rule fixed in `evaluate.py`: highest mAP50 on validation. **Tiny** (0.786) over Nano (0.779), a difference far smaller than the uncertainty.
+Warning thresholds with the highest F2 on validation: Tiny no_helmet 0.07, no_vest 0.09; Nano no_helmet 0.13, no_vest 0.28.
+Validation has only 21 bare heads, so these thresholds are uncertain (`results/*-validation.json` gives their intervals).
+
 ## Metrics
 - mAP
 - Recall on missing helmets (most important)
