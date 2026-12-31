@@ -7,6 +7,8 @@ Uses the compiler from the "ziglang" package, so nothing has to be installed by 
 import subprocess
 import sys
 
+import psutil
+
 from safety_detector.download import ROOT
 
 BUILD = ROOT / "build"
@@ -17,7 +19,20 @@ EXPORTS = ("input", "output", "limits", "find")
 
 
 def build() -> None:
-    """Compile both versions; a compiler error stops the program."""
+    """Compile both versions on at most 4 processor threads; a compiler error stops the program."""
+    process = psutil.Process()
+    if hasattr(process, "cpu_affinity"):  # not on macOS; the compiler inherits it
+        allowed = process.cpu_affinity()
+        process.cpu_affinity(allowed[:4])
+    try:
+        compile_both()
+    finally:
+        if hasattr(process, "cpu_affinity"):
+            process.cpu_affinity(allowed)
+
+
+def compile_both() -> None:
+    """Run the compiler twice."""
     BUILD.mkdir(exist_ok=True)
     source = str(ROOT / "cpp" / "boxes.cpp")
     compiler = [sys.executable, "-m", "ziglang", "c++", *STRICT, source]
