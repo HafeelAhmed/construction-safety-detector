@@ -37,7 +37,7 @@ def groups(
 ) -> list[int]:
     """A group number per image. Images linked by a chain of close pairs share a group.
 
-    known: groups of image numbers that were linked by eye.
+    known: groups of image numbers that are known to belong together.
     """
     parent = list(range(len(distance)))
 
