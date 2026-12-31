@@ -5,6 +5,7 @@ The page does all work in the browser. The server hands out fixed files and acce
 """
 
 import argparse
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from safety_detector.build_cpp import WASM
@@ -46,6 +47,12 @@ HEADERS = {
 }
 
 
+class Server(ThreadingHTTPServer):
+    """Refuses a port that is in use; Windows would let two servers share it silently."""
+
+    allow_reuse_address = sys.platform != "win32"
+
+
 class Handler(BaseHTTPRequestHandler):
     """Answers GET requests for the files listed in FILES and nothing else."""
 
@@ -72,7 +79,11 @@ def main() -> None:
     port = parser.parse_args().port
     if missing := [str(path.relative_to(ROOT)) for path in FILES.values() if not path.is_file()]:
         raise SystemExit(f"missing: {', '.join(missing)}. See the README for the earlier steps.")
-    with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
+    try:
+        server = Server(("127.0.0.1", port), Handler)
+    except OSError as error:
+        raise SystemExit(f"cannot use port {port}: {error}. Try --port 8010.") from error
+    with server:
         print(f"Open http://127.0.0.1:{port} in your browser. Stop with Ctrl+C.", flush=True)
         try:
             server.serve_forever()

@@ -2,16 +2,15 @@ import threading
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
-from http.server import ThreadingHTTPServer
 
 import pytest
 
-from safety_detector.serve import Handler
+from safety_detector.serve import Handler, Server
 
 
 @pytest.fixture
 def address() -> Iterator[str]:
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    with Server(("127.0.0.1", 0), Handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         yield f"http://127.0.0.1:{server.server_port}"
         server.shutdown()
@@ -35,3 +34,9 @@ def test_uploads_are_refused(address: str) -> None:
     with pytest.raises(urllib.error.HTTPError) as error:
         urllib.request.urlopen(address + "/", data=b"picture")  # noqa: S310
     assert error.value.code == 501
+
+
+def test_a_used_port_is_refused(address: str) -> None:
+    port = int(address.rsplit(":", 1)[1])
+    with pytest.raises(OSError), Server(("127.0.0.1", port), Handler):
+        pass
