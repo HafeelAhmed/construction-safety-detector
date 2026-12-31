@@ -1,7 +1,8 @@
 # Data
 
 Counts come from `data/summary.json`, written by `uv run python -m safety_detector.prepare`.
-Which image is in which split: `data/splits.json`. No photo is stored in this repository.
+Which image is in which split: `data/splits.json`. No photo is stored in this repository, except two smaller copies of
+one ppe test picture (`ultralytics-ppe-nov2026-050.jpg`, CC BY 4.0): the sample `web/sample.jpg` and the screenshot `docs/demo.jpg`.
 
 ## Sources
 

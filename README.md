@@ -7,12 +7,16 @@ It runs in your browser: the photo never leaves your computer.
 > (59%, 95% interval 46 to 74) and showed 14 of them as "helmet seen". A warning means "a person should check this". No warning
 > does not mean that everything is fine.
 
+## Try it
+On Windows, double-click `start.cmd`. It opens the page in the browser, or says what is still missing and which line to paste. Then choose a
+photo or press "Try the sample picture". Close the window to stop. The first time, do the [setup](#set-it-up-on-windows).
+
 ![The page with four people, two of them marked for a check](docs/demo.jpg)
 
-*Picture: Ultralytics Construction-PPE Dataset, Ultralytics team, CC BY 4.0, probably AI-generated; boxes added. It was picked because it shows
+*Picture: Ultralytics Construction-PPE Dataset, Ultralytics team, CC BY 4.0, probably AI-generated; made smaller, boxes added. It was picked because it shows
 both marked and unmarked people, so it says nothing about quality: see the results.*
 
-## Run it on Windows
+## Set it up on Windows
 
 You need about 5 GB of free disk space (the folder takes 3.2 GB here, plus the uv cache), 3 GB of free memory and an internet connection for the first two steps. No graphics card is needed.
 
@@ -30,7 +34,7 @@ You need about 5 GB of free disk space (the folder takes 3.2 GB here, plus the u
 4. Get a trained model. The trained weights are not in this repository (see [Rights](#rights-to-the-photos-and-the-trained-model)).
    - If `models/detector.onnx` is already on your computer, skip this step.
    - Otherwise train it, about 3.5 hours: see [Train it yourself](#train-it-yourself).
-5. Start the page, open http://127.0.0.1:8004 and choose a photo. Ctrl+C stops it.
+5. Double-click `start.cmd`. Or start the page by hand, open http://127.0.0.1:8004 and choose a photo. Ctrl+C stops it.
 
    ```
    uv run python -m safety_detector.serve
@@ -39,9 +43,22 @@ You need about 5 GB of free disk space (the folder takes 3.2 GB here, plus the u
 | Problem | What to do |
 |---|---|
 | `missing: models\detector.onnx` | Do step 4 |
-| `missing: build\boxes.wasm` | Run the `build_cpp` line in step 3 |
+| `missing: build\boxes.wasm` or `build\licences.txt` | Run the `build_cpp` line in step 3 |
 | The address is already in use | Add `--port 8010` and open that number |
 | `needs 3.0 GB of free memory` | Close other programs and run the same command again |
+
+## The page as a folder
+
+```
+uv run python -m safety_detector.site
+```
+
+This writes `dist/` (about 36 MB, ignored by git), which any plain file server can host from any path, such as `/04-safety-detector/`.
+Plain hosts do not send the two headers that allow several processor threads, so the page then uses one thread and takes longer per photo.
+
+**Hosting this folder shares the trained model** (`detector.onnx`): every visitor downloads it. Whether that is allowed is not settled, see
+[Rights](#rights-to-the-photos-and-the-trained-model). It is a decision for the owner of this project and is still open. Nothing here uploads
+the folder.
 
 ## Train it yourself
 
@@ -75,6 +92,7 @@ flowchart LR
 - **C++** (`cpp/boxes.cpp`) turns the detector's raw output into people and warnings. One file is built twice: as WebAssembly for the page and as
   a normal library for the tests. The compiler (Zig) is installed by `uv sync`.
 - **The page** uses ONNX Runtime Web. The small server answers only on this computer, hands out a fixed list of files and accepts no uploads.
+  A rule in the page itself (Content-Security-Policy) forbids it to send anything to another address.
   The page takes JPEG, PNG and WebP up to 15 MB and 50 million pixels.
 
 ## Results
@@ -194,7 +212,10 @@ and is still open. Details: [docs/DATA.md](docs/DATA.md).
 | Construction-PPE (Ultralytics) | CC BY 4.0 |
 | YOLOX start weights | Apache-2.0 |
 | LibreYOLO, ONNX Runtime Web | MIT |
-| This project's own code | Not chosen yet |
+| **This project's own code and documentation** | [MIT](LICENSE) |
+
+The MIT licence does not cover the photos, `web/sample.jpg`, the picture in `docs/`, the trained weights or third-party libraries: each has its
+own licence. The page links to `licences.txt`, which holds the credits and licence texts. Publish it together with the page.
 
 Every download is listed in [DOWNLOADS.md](DOWNLOADS.md).
 

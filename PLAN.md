@@ -48,9 +48,11 @@ Results come only from the evaluation script and are saved in `results/`.
 - Two test photos with a copy in training were found; scores without them: `results/test-without-copies.json`.
 - No retraining, no new thresholds, `results/final.json` unchanged.
 
+## Static folder (2026-12-31)
+`uv run python -m safety_detector.site` writes the page to `dist/` for any plain file server. Not hosted anywhere.
+
 ## Open
 - More copies between the splits may exist. A next version should split again and train again.
 - The rights to the gsnvb photos, and whether trained weights may be shared (see README).
-- A licence for this project's own code.
 - No person has checked the labels or the review of false alarms.
 - Distance, dust, low light and partly hidden people have no score of their own: the photos are not marked for this.
